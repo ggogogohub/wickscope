@@ -215,6 +215,8 @@ npm run desktop     # the desktop app
 npm start           # or: the same app in your browser at http://localhost:5173
 ```
 
+**Install on your phone.** On the same Wi-Fi, run the server so your phone can reach it — `HOST=0.0.0.0 npm start` (the default listens on `127.0.0.1` only) — then open `http://<your-computer-ip>:5173` in your phone's browser and use "Add to Home screen". It installs as a standalone app and the shell still loads offline. Live prices still need that server running and reachable: away from home Wi-Fi it stops, and a locked phone pauses the stream until you open it again.
+
 **Build installers yourself:**
 - `npm run dist` builds for the system you're on; the files appear in `dist/`.
 - Releases build all three systems automatically, through `.github/workflows/release.yml`:

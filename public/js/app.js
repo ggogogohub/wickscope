@@ -52,6 +52,13 @@ import {
 // index.html's text in the UI language, before any code below reads or rewrites it.
 applyI18n();
 
+// Installable on phones: the service worker (sw.js) caches the app shell —
+// never live data — so "Add to Home screen" opens a standalone app that
+// still loads offline. The desktop app has its own updater, so it skips this.
+if ('serviceWorker' in navigator && !window.wicklineDesktop) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* file:// or offline: the app still works */ });
+}
+
 const POPOUT = new URLSearchParams(location.search).get('popout') === '1';
 if (POPOUT) document.body.classList.add('popout', 'wl-closed');
 
