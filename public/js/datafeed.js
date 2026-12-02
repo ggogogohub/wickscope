@@ -555,6 +555,63 @@ function usNames() {
 
 export const yahooLive = new YahooLive();
 
+/**
+ * TradingView live quotes (Cboe One indicative) for US stocks, via the server.
+ * Same shape as YahooLive — one shared EventSource, ticks dispatched to
+ * subscribers — but server-mode only: a browser cannot set the headers the
+ * TradingView socket demands, so there is no direct-stream fallback. Ticks
+ * carry src: 'tv' and are stamped on arrival (the feed has no server time).
+ */
+class TvLive {
+  constructor() {
+    this.subs = new Map(); // symbol -> Set(callback)
+    this.es = null;
+    this.key = '';
+    this.timer = null;
+  }
+
+  dispatch(t) {
+    const set = this.subs.get(t.s);
+    if (set) for (const cb of set) cb(t);
+  }
+
+  subscribe(symbol, cb) {
+    if (!this.subs.has(symbol)) this.subs.set(symbol, new Set());
+    this.subs.get(symbol).add(cb);
+    this.schedule();
+    return () => {
+      const set = this.subs.get(symbol);
+      if (!set) return;
+      set.delete(cb);
+      if (!set.size) this.subs.delete(symbol);
+      this.schedule();
+    };
+  }
+
+  schedule() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.reopen(), 200);
+  }
+
+  async reopen() {
+    if ((await dataMode()) !== 'server') return; // no direct fallback: headers required
+    const key = [...this.subs.keys()].sort().join(',');
+    if (key === this.key && this.es) return;
+    this.key = key;
+    this.es?.close();
+    this.es = null;
+    if (!key) return;
+    this.es = new EventSource(apiUrl(`api/tv/stream?symbols=${encodeURIComponent(key)}`));
+    this.es.onmessage = (e) => {
+      let t;
+      try { t = JSON.parse(e.data); } catch { return; }
+      this.dispatch(t);
+    };
+  }
+}
+
+export const tvLive = new TvLive();
+
 const PRE_MARKET = 0, REGULAR_SESSION = 1, AFTER_HOURS = 2; // Yahoo marketHours; others = overnight
 
 /** Extended hours: on intraday charts, pre-market, after-hours and overnight trades build candles too. */
@@ -653,7 +710,7 @@ class YahooFeed {
       clearTimeout(this.quietTimer);
       this.quietTimer = setTimeout(() => { streaming = false; if (!this.closed) status('polling'); }, ms);
     };
-    this.unsub = yahooLive.subscribe(this.ticker, (t) => {
+    const onTick = (t) => {
       if (this.closed) return;
       if (!streaming) { streaming = true; status('live'); }
       quiet();
@@ -672,6 +729,18 @@ class YahooFeed {
         this.dayVolume = t.v;
       }
       tick({ time: Math.floor(t.t / 1000) + this.tzOffset, utcTime: Math.floor(t.t / 1000), price: t.p, volume });
+    };
+    // TradingView (Cboe One indicative) ticks ~1/sec and is fresher than Yahoo's
+    // snapshots, so it wins while it ticks; Yahoo fills in when it goes quiet
+    // (server down, `ws` missing, market closed) and resumes after 5s of silence.
+    let lastTvAt = 0;
+    this.unsub = yahooLive.subscribe(this.ticker, (t) => {
+      if (Date.now() - lastTvAt < 5000) return;
+      onTick(t);
+    });
+    this.unsubTv = tvLive.subscribe(this.ticker, (t) => {
+      lastTvAt = Date.now();
+      onTick(t);
     });
 
     // Re-sync with official bars now and then. On a static site this spends the visitor's
@@ -706,6 +775,7 @@ class YahooFeed {
     clearTimeout(this.timer);
     clearTimeout(this.quietTimer);
     this.unsub?.();
+    this.unsubTv?.();
   }
 }
 

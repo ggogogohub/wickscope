@@ -22,6 +22,7 @@ import { metalFutures } from './lib/search-aliases.mjs';
 import { optionsQuery, optionsBody } from './lib/options.mjs';
 import { communityFile, isCommunityPath } from './lib/community.mjs';
 import { envProxy, onServerProxyChange, setServerProxy } from './lib/proxy.mjs';
+import { TvStreamer } from './lib/tv-streamer.mjs';
 import { parseTf, yahooPlan, basePlan, aggregateSessions, sessionStart } from './public/js/timeframes.js';
 import { offsetAt } from './lib/tz.mjs';
 import { History } from './lib/history.mjs';
@@ -1240,6 +1241,30 @@ class YahooStreamer {
 const streamer = new YahooStreamer();
 onServerProxyChange(() => streamer.restart());
 
+// TradingView live quotes (Cboe One indicative) for US stocks, fanned out over
+// SSE the same way as Yahoo. The streamer holds one upstream socket with
+// browser headers (the handshake is refused without them) and ticks ~1/sec.
+const tvStreamer = new TvStreamer();
+onServerProxyChange(() => tvStreamer.restart());
+
+function handleTvStream(url, req, res) {
+  const symbols = new Set((url.searchParams.get('symbols') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 100));
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-store',
+    Connection: 'keep-alive',
+    ...CORS,
+  });
+  res.write('retry: 3000\n\n');
+  const client = { symbols, send: (tick) => res.write(`data: ${JSON.stringify(tick)}\n\n`) };
+  tvStreamer.attach(client);
+  const ping = setInterval(() => res.write(': ping\n\n'), 20000);
+  req.on('close', () => {
+    clearInterval(ping);
+    tvStreamer.detach(client);
+  });
+}
+
 function handleStream(url, req, res) {
   const symbols = new Set((url.searchParams.get('symbols') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 100));
   res.writeHead(200, {
@@ -1273,9 +1298,10 @@ function sendJson(res, status, body) {
 
 async function handleApi(url, req, res) {
   const p = url.searchParams;
-  if (url.pathname === '/api/health') return sendJson(res, 200, { app: 'wickline', version: VERSION, features: ['yahoo', 'stream', 'universe', 'screener', 'stock-screener', 'news', 'calendar', 'cryptocap', ...(history ? ['history'] : [])] });
+  if (url.pathname === '/api/health') return sendJson(res, 200, { app: 'wickline', version: VERSION, features: ['yahoo', 'stream', 'tv-stream', 'universe', 'screener', 'stock-screener', 'news', 'calendar', 'cryptocap', ...(history ? ['history'] : [])] });
   if (url.pathname.startsWith('/api/history/')) return handleHistory(url, req, res);
   if (url.pathname === '/api/yahoo/stream') return handleStream(url, req, res);
+  if (url.pathname === '/api/tv/stream') return handleTvStream(url, req, res);
   try {
     const u = /^\/api\/universe\/(us-stocks|us-etfs)$/.exec(url.pathname);
     if (u) {
