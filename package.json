@@ -116,8 +116,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "keptaduona",
-        "repo": "wickline"
+        "owner": "ggogogohub",
+        "repo": "wickscope"
       }
     ]
   }

@@ -43,10 +43,10 @@ await test('reads GitHub\'s latest-release response', async () => {
   let asked = null;
   const rel = await latestRelease(async (url) => {
     asked = url;
-    return { ok: true, json: async () => ({ tag_name: 'v0.2.0', html_url: 'https://github.com/keptaduona/wickline/releases/tag/v0.2.0', draft: false, prerelease: false }) };
+    return { ok: true, json: async () => ({ tag_name: 'v0.2.0', html_url: 'https://github.com/ggogogohub/wickscope/releases/tag/v0.2.0', draft: false, prerelease: false }) };
   });
   assert.equal(asked, RELEASES_API);
-  assert.deepEqual(rel, { version: '0.2.0', url: 'https://github.com/keptaduona/wickline/releases/tag/v0.2.0', name: 'v0.2.0' });
+  assert.deepEqual(rel, { version: '0.2.0', url: 'https://github.com/ggogogohub/wickscope/releases/tag/v0.2.0', name: 'v0.2.0' });
 });
 
 await test('ignores drafts and pre-releases', async () => {

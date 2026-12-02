@@ -12,8 +12,8 @@ import { scriptStore } from './scripts.js';
 import { $, esc, store } from './util.js';
 import { t, lang, locale } from './i18n.js';
 
-export const REPO_URL = 'https://github.com/keptaduona/wickline';
-const RAW_BASE = 'https://raw.githubusercontent.com/keptaduona/wickline/main/community/';
+export const REPO_URL = 'https://github.com/ggogogohub/wickscope';
+const RAW_BASE = 'https://raw.githubusercontent.com/ggogogohub/wickscope/main/community/';
 const MAX_CODE = 100_000;
 const MAX_URL = 7500; // GitHub refuses much longer "new issue" links
 

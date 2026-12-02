@@ -94,7 +94,7 @@ async function showStartError(e) {
     dict = (await import(`../public/js/lang/${langFromLocale(app.getLocale())}.js`)).default;
   } catch { /* English below */ }
   const title = dict['desk.startFail.title'] || 'Wickline could not start';
-  const msg = (dict['desk.startFail.msg'] || 'Something stopped Wickline from starting, so it has to close.\n\n{error}\n\nIf this keeps happening, please report it with this message at github.com/keptaduona/wickline/issues')
+  const msg = (dict['desk.startFail.msg'] || 'Something stopped Wickline from starting, so it has to close.\n\n{error}\n\nIf this keeps happening, please report it with this message at github.com/ggogogohub/wickscope/issues')
     .replace('{error}', String(e?.stack || e?.message || e).split('\n').slice(0, 4).join('\n'));
   if (SMOKE) console.log(`Error box: ${title} | ${msg.replace(/\n+/g, ' / ')}`); // automated check: no window to click away
   else dialog.showErrorBox(title, msg);

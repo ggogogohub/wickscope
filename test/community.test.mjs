@@ -316,7 +316,7 @@ console.log('the app\'s Community tab');
   let refused = '';
   try { await cm.installCommunity(renamed); } catch (e) { refused = e.message; }
   check('elsewhere the tab only lists scripts: no install, code opens on GitHub', !cm.canRunCommunity() && /cm-note/.test(html) && !/data-comm=/.test(html)
-    && !/data-cm-update/.test(html) && /href="https:\/\/github\.com\/keptaduona\/wickline\/blob\/main\/community\/scripts\/7-ribbon-pro\.js"/.test(community)
+    && !/data-cm-update/.test(html) && /href="https:\/\/github\.com\/ggogogohub\/wickscope\/blob\/main\/community\/scripts\/7-ribbon-pro\.js"/.test(community)
     && /desktop app/.test(refused), refused);
   localStorage.removeItem('wickline.apiBase');
 }

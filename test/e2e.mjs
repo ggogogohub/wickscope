@@ -332,7 +332,7 @@ app.whenReady().then(async () => {
     // 6. Update notice: a newer release on GitHub (faked here) shows a notice that can be dismissed.
     await win.loadURL(`http://127.0.0.1:${port}/?e2e&page=${++page}`);
     await run(`(() => { const real = window.fetch; window.fetch = (u, o) => String(u).includes('api.github.com')
-      ? Promise.resolve(new Response(JSON.stringify({ tag_name: 'v99.0.0', html_url: 'https://github.com/keptaduona/wickline/releases/tag/v99.0.0', draft: false, prerelease: false }), { status: 200 }))
+      ? Promise.resolve(new Response(JSON.stringify({ tag_name: 'v99.0.0', html_url: 'https://github.com/ggogogohub/wickscope/releases/tag/v99.0.0', draft: false, prerelease: false }), { status: 200 }))
       : real(u, o); })()`);
     await wait(7000);
     const upd = await run(`({ hidden: document.querySelector('#update').hidden, text: document.querySelector('#update-link').textContent, href: document.querySelector('#update-link').href })`);

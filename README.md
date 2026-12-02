@@ -181,7 +181,7 @@ A free, open-source charting platform.
 | **Windows** (almost every PC) | `Wickline-for-Windows-Portable-x.y.z.exe` (no install, just run it; it keeps its data in a `Wickline-data` folder next to the .exe), or the installer `Wickline-for-Windows-Setup-x.y.z.exe` (adds a Start menu entry, updates itself) |
 | **Mac with Apple silicon** (M1, M2, M3, M4 and later) | `Wickline-for-Mac-Apple-Silicon-x.y.z.dmg`. First launch: macOS warns once. **Don't click Move to Trash**: click **Cancel** (or **Done**), then **System Settings → Privacy & Security → Open Anyway** |
 | Mac with an Intel processor (older Macs) | `Wickline-Intel-Mac-x.y.z.dmg` |
-| Linux | `Wickline-Linux-x.y.z.AppImage` (any distribution, updates itself) or `Wickline-Linux-x.y.z.deb` (Debian, Ubuntu). Also as a Flatpak from [FlatPark](https://flatpark.org/apps/io.github.keptaduona.Wickline/) (community-maintained, packages the official AppImage) |
+| Linux | `Wickline-Linux-x.y.z.AppImage` (any distribution, updates itself) or `Wickline-Linux-x.y.z.deb` (Debian, Ubuntu). |
 
 **Updates:** the Windows installer and the Linux AppImage download new versions by themselves (checked against the release's SHA-512) and install them when you restart. The portable app, the .deb and the Mac app show a notice with the download link instead. Turn either off under ⚙ (Data sources) → "Tell me when a new version of Wickline is out".
 
@@ -208,7 +208,7 @@ With `npm start`, set the proxy for the server in `WICKLINE_PROXY` (or the usual
 **From source.** Requires [Node.js](https://nodejs.org/) 22+.
 
 ```bash
-git clone https://github.com/keptaduona/wickline.git
+git clone https://github.com/ggogogohub/wickscope.git
 cd wickline
 npm install
 npm run desktop     # the desktop app

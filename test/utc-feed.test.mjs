@@ -86,8 +86,11 @@ test('bucket UTC resolver uses the historical offset at winter and summer starts
 test('Yahoo live trades preserve provider UTC and leave exchange-axis time unchanged', () => {
   let receive;
   const yahooLive = { subscribe: (ticker, callback) => { receive = callback; return () => {}; } };
+  // YahooFeed.subscribe also subscribes to the TradingView live feed (tvLive);
+  // the stub keeps TV ticks out of this UTC test while satisfying that free variable.
+  const tvLive = { subscribe: () => () => {} };
   const src = feedSource.slice(feedSource.indexOf('class YahooFeed'), feedSource.indexOf('export function createFeed'));
-  const Yahoo = new Function('yahooLive', 'setTimeout', 'clearTimeout', 'REGULAR_SESSION', 'PRE_MARKET', 'AFTER_HOURS', `${src}; return YahooFeed;`)(yahooLive, () => 1, () => {}, 1, 2, 3);
+  const Yahoo = new Function('yahooLive', 'tvLive', 'setTimeout', 'clearTimeout', 'REGULAR_SESSION', 'PRE_MARKET', 'AFTER_HOURS', `${src}; return YahooFeed;`)(yahooLive, tvLive, () => 1, () => {}, 1, 2, 3);
   const feed = Object.create(Yahoo.prototype);
   Object.assign(feed, { ticker: 'TEST', tf: tfById('5m'), tzOffset: -18000, server: true, dayVolume: null });
   let tick;

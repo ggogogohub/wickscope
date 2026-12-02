@@ -15,7 +15,7 @@
 import electron from 'electron'; // the whole module: plain Node (the unit tests) has no named exports for it
 
 /** Where updates come from: the newest published release's files on GitHub. */
-export const UPDATE_FEED = 'https://github.com/keptaduona/wickline/releases/latest/download';
+export const UPDATE_FEED = 'https://github.com/ggogogohub/wickscope/releases/latest/download';
 
 /** Whether this copy of the app can install updates itself. */
 export function canSelfUpdate(env = process.env, platform = process.platform, packaged = electron?.app?.isPackaged) {
